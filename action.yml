@@ -1,6 +1,6 @@
-name: The name of your action here
-description: Provide a description here
-author: Your name or organization here
+name: JobLedger Action
+description: Create a job in the JobLedger service
+author: Dušan Simić
 
 # Add your action's branding here. This will appear on the GitHub Marketplace.
 branding:
@@ -24,11 +24,6 @@ inputs:
   api-token:
     description: API token for authentication
     required: true
-
-# Define your outputs here.
-outputs:
-  time:
-    description: Your output description here
 
 runs:
   using: node20
