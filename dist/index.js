@@ -27246,19 +27246,7 @@ function requireCore () {
 
 var coreExports = requireCore();
 
-/**
- * Waits for a number of milliseconds.
- *
- * @param milliseconds The number of milliseconds to wait.
- * @returns Resolves with 'done!' after the wait is over.
- */
-async function wait(milliseconds) {
-    return new Promise((resolve) => {
-        if (isNaN(milliseconds))
-            throw new Error('milliseconds is not a number');
-        setTimeout(() => resolve('done!'), milliseconds);
-    });
-}
+var libExports = requireLib();
 
 /**
  * The main function for the action.
@@ -27266,21 +27254,37 @@ async function wait(milliseconds) {
  * @returns Resolves when the action is complete.
  */
 async function run() {
+    const name = coreExports.getInput('name', { required: true });
+    const type = coreExports.getInput('type', { required: true });
+    const metadata = coreExports.getMultilineInput('metadata', { required: true });
+    const apiEndpoint = coreExports.getInput('api-endpoint', { required: true });
+    const apiToken = coreExports.getInput('api-token', { required: true });
+    const metadataString = metadata.join('\n'); // Join multiline input into a single string
+    let metadataObject;
     try {
-        const ms = coreExports.getInput('milliseconds');
-        // Debug logs are only output if the `ACTIONS_STEP_DEBUG` secret is true
-        coreExports.debug(`Waiting ${ms} milliseconds ...`);
-        // Log the current timestamp, wait, then log the new timestamp
-        coreExports.debug(new Date().toTimeString());
-        await wait(parseInt(ms, 10));
-        coreExports.debug(new Date().toTimeString());
-        // Set outputs for other workflow steps to use
-        coreExports.setOutput('time', new Date().toTimeString());
+        metadataObject = JSON.parse(metadataString); // Ensure metadata is valid JSON
     }
     catch (error) {
-        // Fail the workflow run if an error occurs
-        if (error instanceof Error)
-            coreExports.setFailed(error.message);
+        if (error instanceof Error) {
+            coreExports.setFailed(`Invalid metadata JSON: ${error.message}`);
+        }
+        else {
+            coreExports.setFailed('Invalid metadata JSON: Unknown error');
+        }
+        return;
+    }
+    const client = new libExports.HttpClient('job-creator-action');
+    const response = await client.postJson(`${apiEndpoint}/api/job`, {
+        name,
+        type,
+        metadata: metadataObject
+    }, {
+        'Content-Type': 'application/json',
+        Authorization: apiToken
+    });
+    if (response.statusCode !== libExports.HttpCodes.OK) {
+        coreExports.setFailed(`Failed to create job: ${response.result}`);
+        return;
     }
 }
 

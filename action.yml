@@ -9,10 +9,21 @@ branding:
 
 # Define your inputs here.
 inputs:
-  milliseconds:
-    description: Your input description here
+  name:
+    description: Job name
     required: true
-    default: '1000'
+  type:
+    description: Job type
+    required: true
+  metadata:
+    description: Job metadata
+    required: true
+  api-endpoint:
+    description: API endpoint for the job ledger
+    required: true
+  api-token:
+    description: API token for authentication
+    required: true
 
 # Define your outputs here.
 outputs:
